@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌱 Seed Variety Selector</title>
+  <style>
+    body {
+      background: #f0f7f4;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 30px;
+      background: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #388e3c;
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-size: 16px;
+      color: #333;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      background-color: #388e3c;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #2e7d32;
+    }
+
+    .result, .details {
+      background: #e8f5e9;
+      padding: 15px;
+      border-radius: 10px;
+      color: #2e7d32;
+      font-size: 16px;
+      display: none;
+    }
+
+    .details {
+      margin-top: 20px;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 30px;
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .language-selector {
+      margin-bottom: 30px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 id="heading">🌱 Seed Variety Selector</h1>
+
+    <div class="language-selector">
+      <label for="languageSelect" id="languageLabel">🌐 Select Language:</label>
+      <select id="languageSelect" onchange="updateLanguage()">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="te">తెలుగు</option>
+      </select>
+    </div>
+
+    <label for="crop" id="cropLabel">Choose Crop:</label>
+    <select id="crop">
+      <option value="Rice">Rice</option>
+      <option value="Wheat">Wheat</option>
+      <option value="Maize">Maize</option>
+      <option value="Cotton">Cotton</option>
+      <option value="Groundnut">Groundnut</option>
+      <option value="Soybean">Soybean</option>
+      <option value="Barley">Barley</option>
+      <option value="Sugarcane">Sugarcane</option>
+      <option value="Pulses">Pulses</option>
+      <option value="Jowar">Jowar</option>
+      <option value="Bajra">Bajra</option>
+      <option value="Tobacco">Tobacco</option>
+    </select>
+
+    <label for="season" id="seasonLabel">Choose Season:</label>
+    <select id="season">
+      <option value="Kharif">Kharif</option>
+      <option value="Rabi">Rabi</option>
+      <option value="Summer">Summer</option>
+    </select>
+
+    <label for="condition" id="conditionLabel">Choose Farming Condition:</label>
+    <select id="condition">
+      <option value="Irrigated">Irrigated</option>
+      <option value="Dryland">Dryland</option>
+    </select>
+
+    <button onclick="showSuggestion()">🔍 Get Seed Recommendation</button>
+
+    <div class="result" id="resultBox">
+      <strong id="resultLabel">Suggested Seed:</strong> <span id="suggestion">Variety will appear here.</span>
+    </div>
+
+    <div class="details" id="detailsBox">
+      <h3 id="detailsLabel">Details:</h3>
+      <p><strong id="seedDescriptionLabel">Seed Description:</strong> <span id="seedDescription"></span></p>
+      <p><strong id="sowingTimeLabel">Sowing Time:</strong> <span id="sowingTime"></span></p>
+      <p><strong id="expectedYieldLabel">Expected Yield:</strong> <span id="expectedYield"></span></p>
+      <p><strong id="waterRequirementLabel">Water Requirement:</strong> <span id="waterRequirement"></span></p>
+    </div>
+
+  </div>
+
+  <div class="footer-note">
+    📌 This tool provides general seed recommendations. Consult local experts for more specific advice.
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        heading: "🌱 Seed Variety Selector",
+        languageLabel: "🌐 Select Language:",
+        cropLabel: "Choose Crop:",
+        seasonLabel: "Choose Season:",
+        conditionLabel: "Choose Farming Condition:",
+        resultLabel: "Suggested Seed:",
+        detailsLabel: "Details:",
+        seedDescriptionLabel: "Seed Description:",
+        sowingTimeLabel: "Sowing Time:",
+        expectedYieldLabel: "Expected Yield:",
+        waterRequirementLabel: "Water Requirement",
+        rice: {
+          description: "A staple food crop that thrives in irrigated fields.",
+          sowingTime: "June-July for Kharif, October-November for Rabi",
+          yield: "4-6 tons per hectare",
+          water: "Requires 1500-2000 mm of water annually"
+        },
+        wheat: {
+          description: "A major crop for colder regions, requiring dryland conditions.",
+          sowingTime: "October-November",
+          yield: "3-5 tons per hectare",
+          water: "Requires 450-600 mm of water annually"
+        },
+        maize: {
+          description: "Best suited for warm climates and irrigated fields.",
+          sowingTime: "March-May for Summer, June-July for Kharif",
+          yield: "2-4 tons per hectare",
+          water: "Requires 500-800 mm of water annually"
+        },
+        cotton: {
+          description: "Requires a long growing season and warm temperatures.",
+          sowingTime: "April-May",
+          yield: "1-2 tons per hectare",
+          water: "Requires 800-1200 mm of water annually"
+        },
+        groundnut: {
+          description: "A drought-resistant crop suited for dryland conditions.",
+          sowingTime: "June-July",
+          yield: "1.5-2 tons per hectare",
+          water: "Requires 450-600 mm of water annually"
+        },
+        soybean: {
+          description: "A protein-rich crop suited for irrigated fields.",
+          sowingTime: "May-June",
+          yield: "2-3 tons per hectare",
+          water: "Requires 600-800 mm of water annually"
+        },
+        barley: {
+          description: "A cereal crop grown in cooler climates.",
+          sowingTime: "October-November",
+          yield: "2-3 tons per hectare",
+          water: "Requires 400-500 mm of water annually"
+        },
+        sugarcane: {
+          description: "A water-intensive crop grown in tropical regions.",
+          sowingTime: "February-March",
+          yield: "60-80 tons per hectare",
+          water: "Requires 1500-2000 mm of water annually"
+        },
+        pulses: {
+          description: "Leguminous crops that are drought-resistant.",
+          sowingTime: "June-July",
+          yield: "1-1.5 tons per hectare",
+          water: "Requires 400-600 mm of water annually"
+        },
+        jowar: {
+          description: "A drought-resistant crop grown in dryland conditions.",
+          sowingTime: "June-July",
+          yield: "1-2 tons per hectare",
+          water: "Requires 400-500 mm of water annually"
+        },
+        bajra: {
+          description: "A hardy crop that thrives in dry conditions.",
+          sowingTime: "June-July",
+          yield: "1.5-2 tons per hectare",
+          water: "300-500 mm of water annually"
+        },
+        tobacco: {
+          description: "Grown in areas with warm temperatures and well-drained soils.",
+          sowingTime: "January-March",
+          yield: "1-1.5 tons per hectare",
+          water: "Requires 800-1000 mm of water annually"
+        }
+      },
+      hi: {
+        heading: "🌱 बीज चयनकर्ता",
+        languageLabel: "🌐 भाषा चुनें:",
+        cropLabel: "फसल चुनें:",
+        seasonLabel: "कृषि मौसम:",
+        conditionLabel: "कृषि स्थिति:",
+        resultLabel: "सुझावित किस्म:",
+        detailsLabel: "विवरण:",
+        seedDescriptionLabel: "विवरण:",
+        sowingTimeLabel: "बुवाई का समय:",
+        expectedYieldLabel: "अपेक्षित उपज:",
+        waterRequirementLabel: "जल आवश्यकता",
+        rice: {
+          description: "सिंचित खेतों में उगने वाली एक प्रमुख खाद्य फसल।",
+          sowingTime: "खरीफ के लिए जून-जुलाई, रबी के लिए अक्टूबर-नवंबर",
+          yield: "4-6 टन प्रति हेक्टेयर",
+          water: "1500-2000 मिमी पानी की आवश्यकता"
+        },
+        wheat: {
+          description: "ठंडे क्षेत्रों में उगने वाली फसल, सूखा भूमि के लिए उपयुक्त।",
+          sowingTime: "अक्टोबर-नवम्बर",
+          yield: "3-5 टन प्रति हेक्टेयर",
+          water: "450-600 मिमी पानी की आवश्यकता"
+        },
+        maize: {
+          description: "गर्म जलवायु में और सिंचित क्षेत्रों में उगने वाली फसल।",
+          sowingTime: "गर्मी के लिए मार्च-मई, खरीफ के लिए जून-जुलाई",
+          yield: "2-4 टन प्रति हेक्टेयर",
+          water: "500-800 मिमी पानी की आवश्यकता"
+        },
+        cotton: {
+          description: "एक लंबी उगाई वाली फसल, जो गर्म तापमान में उगती है।",
+          sowingTime: "अप्रैल-मई",
+          yield: "1-2 टन प्रति हेक्टेयर",
+          water: "800-1200 मिमी पानी की आवश्यकता"
+        },
+        groundnut: {
+          description: "सूखा सहिष्णु फसल, जो सूखा भूमि के लिए उपयुक्त है।",
+          sowingTime: "जून-जुलाई",
+          yield: "1.5-2 टन प्रति हेक्टेयर",
+          water: "450-600 मिमी पानी की आवश्यकता"
+        },
+        soybean: {
+          description: "प्रोटीन से भरपूर फसल, जो सिंचित खेतों में उगती है।",
+          sowingTime: "मई-जून",
+          yield: "2-3 टन प्रति हेक्टेयर",
+          water: "600-800 मिमी पानी की आवश्यकता"
+        },
+        barley: {
+          description: "ठंडे जलवायु में उगने वाली एक अनाज फसल।",
+          sowingTime: "अक्टोबर-नवम्बर",
+          yield: "2-3 टन प्रति हेक्टेयर",
+          water: "400-500 मिमी पानी की आवश्यकता"
+        },
+        sugarcane: {
+          description: "एक पानी की अधिक आवश्यकता वाली फसल, जो उष्णकटिबंधीय क्षेत्रों में उगती है।",
+          sowingTime: "फरवरी-मार्च",
+          yield: "60-80 टन प्रति हेक्टेयर",
+          water: "1500-2000 मिमी पानी की आवश्यकता"
+        },
+        pulses: {
+          description: "गमलायुक्त फसलें, जो सूखा सहिष्णु होती हैं।",
+          sowingTime: "जून-जुलाई",
+          yield: "1-1.5 टन प्रति हेक्टेयर",
+          water: "400-600 मिमी पानी की आवश्यकता"
+        },
+        jowar: {
+          description: "सूखा सहिष्णु फसल, जो सूखा भूमि में उगती है।",
+          sowingTime: "जून-जुलाई",
+          yield: "1-2 टन प्रति हेक्टेयर",
+          water: "400-500 मिमी पानी की आवश्यकता"
+        },
+        bajra: {
+          description: "एक मजबूत फसल, जो सूखी परिस्थितियों में उगती है।",
+          sowingTime: "जून-जुलाई",
+          yield: "1.5-2 टन प्रति हेक्टेयर",
+          water: "300-500 मिमी पानी की आवश्यकता"
+        },
+        tobacco: {
+          description: "गर्म तापमान और अच्छे जल निकासी वाली मृदा में उगने वाली फसल।",
+          sowingTime: "जनवरी-मार्च",
+          yield: "1-1.5 टन प्रति हेक्टेयर",
+          water: "800-1000 मिमी पानी की आवश्यकता"
+        }
+      },
+      te: {
+        heading: "🌱 పంట ఎంపిక",
+        languageLabel: "🌐 భాషను ఎంచుకోండి:",
+        cropLabel: "పంటను ఎంచుకోండి:",
+        seasonLabel: "కృషి కాలం:",
+        conditionLabel: "కృషి పరిస్థితి:",
+        resultLabel: "సిఫారసు చేసిన జాతి:",
+        detailsLabel: "వివరాలు:",
+        seedDescriptionLabel: "వివరణ:",
+        sowingTimeLabel: "విత్తనముపై సమయం:",
+        expectedYieldLabel: "అంచనా దిగుబడి:",
+        waterRequirementLabel: "నీటి అవసరం",
+        rice: {
+          description: "సింఛిత భూమిలో పెరిగే ప్రధాన ఆహార పంట.",
+          sowingTime: "ఖరీఫ్ కోసం జూన్-జూలై, రబీ కోసం అక్టోబర్-నవంబర్",
+          yield: "ప్రతి హెక్టేకు 4-6 టన్నులు",
+          water: "1500-2000 మిమీ నీరు అవసరం"
+        },
+        wheat: {
+          description: "చల్లని ప్రాంతాలలో పెరిగే పంట, ఎండతెచ్చిన భూమి అవసరం.",
+          sowingTime: "అక్టోబర్-నవంబర్",
+          yield: "ప్రతి హెక్టేకు 3-5 టన్నులు",
+          water: "450-600 మిమీ నీరు అవసరం"
+        },
+        maize: {
+          description: "వేసవి కాలంలో మరియు సింఛిత భూమిలో పెరిగే పంట.",
+          sowingTime: "మార్చి-మే, ఖరీఫ్ కోసం జూన్-జూలై",
+          yield: "ప్రతి హెక్టేకు 2-4 టన్నులు",
+          water: "500-800 మిమీ నీరు అవసరం"
+        },
+        cotton: {
+          description: "దీర్ఘ కాలం పెరిగే పంట, వేసవి కాలంలో పెరిగే ఉష్ణోగ్రతలు అవసరం.",
+          sowingTime: "ఏప్రిల్-మే",
+          yield: "ప్రతి హెక్టేకు 1-2 టన్నులు",
+          water: "800-1200 మిమీ నీరు అవసరం"
+        },
+        groundnut: {
+          description: "బలమైన పంట, అది ధోరణి ప్రకారంగాను ఎండగా ఉన్న స్థలాల్లో పెరిగే పంట.",
+          sowingTime: "జూన్-జూలై",
+          yield: "1.5-2 టన్నులు",
+          water: "450-600 మిమీ నీరు అవసరం"
+        }
+      }
+    };
+
+    let selectedLanguage = "en";
+
+    function updateLanguage() {
+      const language = document.getElementById("languageSelect").value;
+      selectedLanguage = language;
+      translatePage(language);
+    }
+
+    function translatePage(language) {
+      document.getElementById("heading").innerText = translations[language].heading;
+      document.getElementById("languageLabel").innerText = translations[language].languageLabel;
+      document.getElementById("cropLabel").innerText = translations[language].cropLabel;
+      document.getElementById("seasonLabel").innerText = translations[language].seasonLabel;
+      document.getElementById("conditionLabel").innerText = translations[language].conditionLabel;
+      document.getElementById("resultLabel").innerText = translations[language].resultLabel;
+      document.getElementById("detailsLabel").innerText = translations[language].detailsLabel;
+      document.getElementById("seedDescriptionLabel").innerText = translations[language].seedDescriptionLabel;
+      document.getElementById("sowingTimeLabel").innerText = translations[language].sowingTimeLabel;
+      document.getElementById("expectedYieldLabel").innerText = translations[language].expectedYieldLabel;
+      document.getElementById("waterRequirementLabel").innerText = translations[language].waterRequirementLabel;
+    }
+
+    function showSuggestion() {
+      const crop = document.getElementById("crop").value;
+      const season = document.getElementById("season").value;
+      const condition = document.getElementById("condition").value;
+
+      const selectedCrop = translations[selectedLanguage][crop.toLowerCase()];
+      if (selectedCrop) {
+        document.getElementById("resultBox").style.display = "block";
+        document.getElementById("suggestion").innerText = crop;
+        document.getElementById("seedDescription").innerText = selectedCrop.description;
+        document.getElementById("sowingTime").innerText = selectedCrop.sowingTime;
+        document.getElementById("expectedYield").innerText = selectedCrop.yield;
+        document.getElementById("waterRequirement").innerText = selectedCrop.water;
+        document.getElementById("detailsBox").style.display = "block";
+      }
+    }
+  </script>
+</body>
+</html>

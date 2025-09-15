@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multilingual Crop Selector with Seasons</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: linear-gradient(to right, #e3f2fd, #f0f4f8);
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    label, select, button {
+      display: block;
+      width: 100%;
+      margin: 15px 0;
+      font-size: 16px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .result {
+      margin-top: 20px;
+      background: #e3f2fd;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    h2, h3 {
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="heading">Crop Selection</h2>
+
+    <label id="languageLabel" for="languageSelect">Choose Language</label>
+    <select id="languageSelect" onchange="updateLanguage()">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="te">తెలుగు</option>
+    </select>
+
+    <label id="districtLabel" for="district">Choose District</label>
+    <select id="district"></select>
+
+    <label id="cropLabel" for="crop">Choose Crop</label>
+    <select id="crop"></select>
+
+    <label id="seasonLabel" for="season">Choose Season</label>
+    <select id="season"></select>
+
+    <button onclick="showSuggestion()" id="suggestBtn">Get Suggestion</button>
+
+    <div class="result" id="resultBox" style="display:none;">
+      <h3 id="suggestedCrop"></h3>
+      <p><strong id="descLabel">Description:</strong> <span id="desc"></span></p>
+      <p><strong id="sowingLabel">Sowing Time:</strong> <span id="sowing"></span></p>
+      <p><strong id="yieldLabel">Expected Yield:</strong> <span id="yield"></span></p>
+      <p><strong id="waterLabel">Water Requirement:</strong> <span id="water"></span></p>
+      <p><strong id="soilLabel">Soil Suitability:</strong> <span id="soil"></span></p>
+      <p><strong id="tempLabel">Temperature Range:</strong> <span id="temp"></span></p>
+      <p><strong id="priceLabel">Market Price:</strong> <span id="price"></span></p>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = 'en';
+
+    const cropData = {
+      rice: {
+        en: { name: "Rice", desc: "Staple food crop grown in alluvial soil.", sowing: "June-July", yield: "2-3 tons/acre", water: "High", soil: "Clay to Loamy", temp: "20°C-35°C", price: "₹25/kg" },
+        hi: { name: "चावल", desc: "एलुवियल मिट्टी में उगाई जाने वाली मुख्य खाद्य फसल।", sowing: "जून-जुलाई", yield: "2-3 टन/एकड़", water: "अधिक", soil: "चिकनी से दोमट", temp: "20°C-35°C", price: "₹25/किग्रा" },
+        te: { name: "అన్నం", desc: "అల్లువియల్ నేలలో పండే ప్రధాన ఆహార పంట.", sowing: "జూన్-జూలై", yield: "2-3 టన్నులు/ఎకరం", water: "అధికం", soil: "కలుషిత మట్టిలో", temp: "20°C-35°C", price: "₹25/కిలో" }
+      },
+      maize: {
+        en: { name: "Maize", desc: "A cereal crop for food and fodder.", sowing: "June", yield: "1.5-2.5 tons/acre", water: "Moderate", soil: "Well-drained sandy loam", temp: "18°C-27°C", price: "₹18/kg" },
+        hi: { name: "मक्का", desc: "भोजन और चारे के लिए अनाज की फसल।", sowing: "जून", yield: "1.5-2.5 टन/एकड़", water: "मध्यम", soil: "अच्छी जल निकासी वाली रेतीली दोमट", temp: "18°C-27°C", price: "₹18/किग्रा" },
+        te: { name: "మకా", desc: "ఆహారం మరియు మేతకు ధాన్యపు పంట.", sowing: "జూన్", yield: "1.5-2.5 టన్నులు/ఎకరం", water: "మధ్యస్థ", soil: "వెలుతురుతో కూడిన నేల", temp: "18°C-27°C", price: "₹18/కిలో" }
+      },
+      cotton: {
+        en: { name: "Cotton", desc: "A major fiber crop.", sowing: "April-May", yield: "3-4 tons/acre", water: "Moderate", soil: "Well-drained loam", temp: "20°C-30°C", price: "₹45/kg" },
+        hi: { name: "कपास", desc: "एक प्रमुख रेशम फसल।", sowing: "अप्रैल-मई", yield: "3-4 टन/एकड़", water: "मध्यम", soil: "अच्छी जल निकासी वाली दोमट", temp: "20°C-30°C", price: "₹45/किग्रा" },
+        te: { name: "పత్తి", desc: "ఒక ప్రధాన రేషం పంట.", sowing: "ఏప్రిల్-మే", yield: "3-4 టన్నులు/ఎకరం", water: "మధ్యస్థ", soil: "వెలుతురుతో కూడిన నేల", temp: "20°C-30°C", price: "₹45/కిలో" }
+      },
+      sugarcane: {
+        en: { name: "Sugarcane", desc: "A tropical crop for sugar production.", sowing: "January-February", yield: "50-60 tons/acre", water: "High", soil: "Loamy", temp: "25°C-30°C", price: "₹40/kg" },
+        hi: { name: "गन्ना", desc: "चीनी उत्पादन के लिए एक उष्णकटिबंधीय फसल।", sowing: "जनवरी-फरवरी", yield: "50-60 टन/एकड़", water: "अधिक", soil: "दोमट", temp: "25°C-30°C", price: "₹40/किग्रा" },
+        te: { name: "చెరకు", desc: "చెరకు ఉత్పత్తికి ఒక ఉష్ణమండల పంట.", sowing: "జనవరి-ఫిబ్రవరి", yield: "50-60 టన్నులు/ఎకరం", water: "అధికం", soil: "కలుషిత మట్టిలో", temp: "25°C-30°C", price: "₹40/కిలో" }
+      },
+      wheat: {
+        en: { name: "Wheat", desc: "A cool season cereal crop.", sowing: "October-November", yield: "2-3 tons/acre", water: "Moderate", soil: "Loamy", temp: "10°C-25°C", price: "₹20/kg" },
+        hi: { name: "गेहूँ", desc: "एक ठंडी मौसम की अनाज फसल।", sowing: "अक्टूबर-नवंबर", yield: "2-3 टन/एकड़", water: "मध्यम", soil: "दोमट", temp: "10°C-25°C", price: "₹20/किग्रा" },
+        te: { name: "గోధుమ", desc: "ఒక చల్లని కాలపు ధాన్య పంట.", sowing: "అక్టోబర్-నవంబర్", yield: "2-3 టన్నులు/ఎకరం", water: "మధ్యస్థ", soil: "రెప్పతో కూడిన నేల", temp: "10°C-25°C", price: "₹20/కిలో" }
+      },
+      groundnut: {
+        en: { name: "Groundnut", desc: "Oilseed crop grown for its edible seeds.", sowing: "May-June", yield: "1-1.5 tons/acre", water: "Moderate", soil: "Sandy loam", temp: "25°C-30°C", price: "₹55/kg" },
+        hi: { name: "मूंगफली", desc: "खाने योग्य बीजों के लिए उगाई जाने वाली तेल फसल।", sowing: "मई-जून", yield: "1-1.5 टन/एकड़", water: "मध्यम", soil: "रेतीली दोमट", temp: "25°C-30°C", price: "₹55/किग्रा" },
+        te: { name: "భూమి గింజ", desc: "ఆహార గింజల కోసం పెరగడానికి నూనె పంట.", sowing: "మే-జూన్", yield: "1-1.5 టన్నులు/ఎకరం", water: "మధ్యస్థ", soil: "రెత్తని మట్టితో", temp: "25°C-30°C", price: "₹55/కిలో" }
+      },
+      soyabean: {
+        en: { name: "Soyabean", desc: "Legume crop for oil and protein.", sowing: "June-July", yield: "1.2-1.5 tons/acre", water: "Moderate", soil: "Loamy", temp: "20°C-30°C", price: "₹40/kg" },
+        hi: { name: "सोयाबीन", desc: "तेल और प्रोटीन के लिए दलहनी फसल।", sowing: "जून-जुलाई", yield: "1.2-1.5 टन/एकड़", water: "मध्यम", soil: "दोमट", temp: "20°C-30°C", price: "₹40/किग्रा" },
+        te: { name: "సోయాబీన్", desc: "నూనె మరియు ప్రోటీన్ కోసం పప్పు పంట.", sowing: "జూన్-జూలై", yield: "1.2-1.5 టన్నులు/ఎకరం", water: "మధ్యస్థ", soil: "రెప్పతో కూడిన నేల", temp: "20°C-30°C", price: "₹40/కిలో" }
+      },
+      bajra: {
+        en: { name: "Bajra", desc: "A hardy, drought-resistant cereal crop.", sowing: "June-July", yield: "1.5-2 tons/acre", water: "Low", soil: "Sandy loam", temp: "25°C-30°C", price: "₹30/kg" },
+        hi: { name: "बाजरा", desc: "एक कठोर, सूखा-प्रतिरोधी अनाज फसल।", sowing: "जून-जुलाई", yield: "1.5-2 टन/एकड़", water: "कम", soil: "रेतीली दोमट", temp: "25°C-30°C", price: "₹30/किग्रा" },
+        te: { name: "బాజ్రా", desc: "ఒక కఠినమైన, పీటిపోతే ధాన్య పంట.", sowing: "జూన్-జూలై", yield: "1.5-2 టన్నులు/ఎకరం", water: "తక్కువ", soil: "రెత్తని మట్టితో", temp: "25°C-30°C", price: "₹30/కిలో" }
+      }
+    };
+
+    const districts = {
+      en: ["Adilabad", "Nizamabad", "Karimnagar", "Warangal", "Khammam", "Nalgonda", "Ranga Reddy", "Hyderabad", "Medak", "Mahabubnagar", "Nirmal", "Jagtial", "Kamareddy", "Suryapet"],
+      hi: ["आदिलाबाद", "निजामाबाद", "करीमनगर", "वारंगल", "खम्मम", "नालगोंडा", "रंगारेड्डी", "हैदराबाद", "मेडक", "महबूबनगर", "निर्मल", "जगतिअल", "कामारेड्डी", "सूर्यापेट"],
+      te: ["ఆదిలాబాద్", "నిజామాబాద్", "కరీంనగర్", "వరంగల్", "ఖమ్మం", "నల్గొండ", "రంగారెడ్డి", "హైదరాబాద్", "మెదక్", "మహబూబ్‌నగర్", "నిర్మల్", "జగిత్యాల", "కామారెడ్డి", "సూర్యపేట"]
+    };
+
+    const seasons = {
+      en: ["Kharif", "Rabi", "Zaid"],
+      hi: ["खरीफ", "रबी", "जायद"],
+      te: ["ఖరీఫ్", "రబీ", "జైడ్"]
+    };
+
+    function updateLanguage() {
+      const lang = document.getElementById("languageSelect").value;
+
+      // Update Districts
+      document.getElementById("district").innerHTML = districts[lang].map(d => `<option value="${d}">${d}</option>`).join('');
+
+      // Update Crops
+      const crops = cropData;
+      document.getElementById("crop").innerHTML = Object.keys(crops).map(crop => {
+        const cropName = crops[crop][lang].name;
+        return `<option value="${crop}">${cropName}</option>`;
+      }).join('');
+
+      // Update Seasons
+      document.getElementById("season").innerHTML = seasons[lang].map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function showSuggestion() {
+      const lang = document.getElementById("languageSelect").value;
+      const selectedCrop = document.getElementById("crop").value;
+      const crop = cropData[selectedCrop][lang];
+
+      document.getElementById("suggestedCrop").innerText = crop.name;
+      document.getElementById("desc").innerText = crop.desc;
+      document.getElementById("sowing").innerText = crop.sowing;
+      document.getElementById("yield").innerText = crop.yield;
+      document.getElementById("water").innerText = crop.water;
+      document.getElementById("soil").innerText = crop.soil;
+      document.getElementById("temp").innerText = crop.temp;
+      document.getElementById("price").innerText = crop.price;
+
+      document.getElementById("resultBox").style.display = "block";
+    }
+
+    // Initialize default language
+    window.onload = updateLanguage;
+  </script>
+</body>
+</html>

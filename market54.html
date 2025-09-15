@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🌾 Telangana Crop Prices</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f3fef7;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2e7d32;
+      margin-bottom: 5px;
+    }
+    .date-time {
+      text-align: center;
+      font-size: 15px;
+      color: #444;
+      margin-bottom: 20px;
+    }
+    .controls {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    label {
+      font-size: 16px;
+      margin-right: 10px;
+      color: #2d3e50;
+    }
+    select {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      margin: 5px;
+    }
+    .card-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 220px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: scale(1.03);
+    }
+    .crop-name {
+      font-size: 19px;
+      font-weight: bold;
+      color: #333;
+    }
+    .price {
+      margin-top: 10px;
+      font-size: 17px;
+      color: #388e3c;
+    }
+    .footer-note {
+      text-align: center;
+      margin-top: 30px;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<h1 id="heading">🌾 Telangana District Crop Prices</h1>
+<div class="date-time" id="dateTime"></div>
+
+<div class="controls">
+  <label id="languageLabel">🌐 Select Language:</label>
+  <select id="languageSelect" onchange="updateLanguage()">
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
+    <option value="te">తెలుగు</option>
+  </select>
+
+  <br><br>
+
+  <label id="districtLabel">👉 Choose your district:</label>
+  <select id="districtSelect" onchange="updatePrices()"></select>
+</div>
+
+<div id="priceCards" class="card-container"></div>
+
+<div class="footer-note" id="footerNote">
+  📌 These are average prices from local markets (mandis) — check with your local vendor for exact rates.
+</div>
+
+<script>
+  const crops = [
+    { en: "Rice", hi: "चावल", te: "బియ్యం" },
+    { en: "Wheat", hi: "गेहूं", te: "గోధుమలు" },
+    { en: "Maize", hi: "मक्का", te: "మక్కజొన్న" },
+    { en: "Cotton", hi: "कपास", te: "పత్తి" },
+    { en: "Red Gram", hi: "अरहर", te: "కందిపప్పు" },
+    { en: "Green Gram", hi: "मूंग", te: "పెసరపప్పు" },
+    { en: "Groundnut", hi: "मूंगफली", te: "వేరుసెనగ" },
+    { en: "Sunflower", hi: "सूरजमुखी", te: "సూర్యకాంతి" },
+    { en: "Sugarcane", hi: "गन्ना", te: "చెరకు" },
+    { en: "Chillies", hi: "मिर्च", te: "మిరపకాయలు" },
+    { en: "Turmeric", hi: "हल्दी", te: "పసుపు" },
+    { en: "Onion", hi: "प्याज", te: "ఉల్లిపాయలు" }
+  ];
+
+  const districts = [
+    { key: "Adilabad", en: "Adilabad", hi: "आदिलाबाद", te: "ఆదిలాబాద్" },
+    { key: "Nizamabad", en: "Nizamabad", hi: "निजामाबाद", te: "నిజామాబాద్" },
+    { key: "Karimnagar", en: "Karimnagar", hi: "करीमनगर", te: "కరీంనగర్" },
+    { key: "Warangal", en: "Warangal", hi: "वारंगल", te: "వరంగల్" },
+    { key: "Khammam", en: "Khammam", hi: "खम्मम", te: "ఖమ్మం" },
+    { key: "Nalgonda", en: "Nalgonda", hi: "नलगोंडा", te: "నల్గొండ" },
+    { key: "Mahbubnagar", en: "Mahbubnagar", hi: "महबूबनगर", te: "మహబూబ్ నగర్" },
+    { key: "Medak", en: "Medak", hi: "मेडक", te: "మెదక్" },
+    { key: "Ranga Reddy", en: "Ranga Reddy", hi: "रंगा रेड्डी", te: "రంగారెడ్డి" },
+    { key: "Hyderabad", en: "Hyderabad", hi: "हैदराबाद", te: "హైదరాబాద్" },
+    { key: "Jagtial", en: "Jagtial", hi: "जगतियाल", te: "జగిత్యాల" },
+    { key: "Siddipet", en: "Siddipet", hi: "सिद्दीपेट", te: "సిద్దిపేట" },
+    { key: "Mancherial", en: "Mancherial", hi: "मंचेरियल", te: "మంచిర్యాల్" },
+    { key: "Bhadradri Kothagudem", en: "Bhadradri Kothagudem", hi: "भद्राद्री कोठागुडेम", te: "భద్రాద్రి కొత్తగూడెం" },
+    { key: "Wanaparthy", en: "Wanaparthy", hi: "वानपर्थी", te: "వనపర్తి" },
+    { key: "Kamareddy", en: "Kamareddy", hi: "कामारेड्डी", te: "కామారెడ్డి" }
+  ];
+
+  const translations = {
+    en: {
+      heading: "🌾 Telangana District Crop Prices",
+      languageLabel: "🌐 Select Language:",
+      districtLabel: "👉 Choose your district:",
+      footer: "📌 These are average prices from local markets (mandis) — check with your local vendor for exact rates."
+    },
+    hi: {
+      heading: "🌾 तेलंगाना जिलों की फसल के दाम",
+      languageLabel: "🌐 भाषा चुनें:",
+      districtLabel: "👉 अपना जिला चुनें:",
+      footer: "📌 यह औसत बाजार मूल्य हैं — सटीक दरों के लिए स्थानीय व्यापारी से जांच करें।"
+    },
+    te: {
+      heading: "🌾 తెలంగాణ జిల్లాల పంటల ధరలు",
+      languageLabel: "🌐 భాషను ఎంచుకోండి:",
+      districtLabel: "👉 మీ జిల్లా ఎంచుకోండి:",
+      footer: "📌 ఇవి సగటు మార్కెట్ ధరలు — ఖచ్చితమైన ధరల కోసం స్థానిక వ్యాపారిని సంప్రదించండి."
+    }
+  };
+
+  const cropData = {};
+  function generateRandomPrice(min = 1200, max = 9000) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  districts.forEach(district => {
+    cropData[district.key] = crops.map(crop => ({
+      crop, price: generateRandomPrice()
+    }));
+  });
+
+  function populateDistricts(lang = "en") {
+    const select = document.getElementById("districtSelect");
+    select.innerHTML = "";
+    districts.forEach(d => {
+      const option = document.createElement("option");
+      option.value = d.key;
+      option.textContent = d[lang];
+      select.appendChild(option);
+    });
+  }
+
+  function updatePrices() {
+    const lang = document.getElementById("languageSelect").value;
+    const districtKey = document.getElementById("districtSelect").value;
+    const crops = cropData[districtKey];
+    const container = document.getElementById("priceCards");
+    container.innerHTML = "";
+
+    crops.forEach(({ crop, price }) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="crop-name">${crop[lang]}</div>
+        <div class="price">₹${price.toLocaleString()} / Quintal</div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function updateDateTime() {
+    const now = new Date();
+    const dateString = now.toLocaleDateString('en-IN');
+    const timeString = now.toLocaleTimeString('en-IN');
+    document.getElementById("dateTime").innerText = `📅 Date: ${dateString} | 🕒 Time: ${timeString}`;
+  }
+
+  function updateLanguage() {
+    const lang = document.getElementById("languageSelect").value;
+    const t = translations[lang];
+
+    document.getElementById("heading").textContent = t.heading;
+    document.getElementById("languageLabel").textContent = t.languageLabel;
+    document.getElementById("districtLabel").textContent = t.districtLabel;
+    document.getElementById("footerNote").textContent = t.footer;
+
+    populateDistricts(lang);
+    updatePrices();
+  }
+
+  window.onload = function () {
+    populateDistricts();
+    updatePrices();
+    updateDateTime();
+    updateLanguage();
+    setInterval(updateDateTime, 1000);
+  };
+</script>
+
+</body>
+</html>

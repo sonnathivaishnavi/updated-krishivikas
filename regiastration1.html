@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRISHIVIKAS Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #e6f4e6;
+      background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjzrC3PU0NzAQLqdnp4_K-lLxQedTvNjiR3A&s");
+      background-size: cover;
+      background-repeat: no-repeat;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center px-4 py-12 relative text-green-900">
+  <div class="glass max-w-md w-full p-8 rounded-2xl shadow-2xl">
+    <h2 class="text-3xl font-bold mb-6 text-center">Create Your KRISHIVIKAS Account</h2>
+    <form id="registerForm">
+      <!-- Name -->
+      <div class="mb-4">
+        <label for="name" class="block text-sm mb-2">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="Farmer Name"
+               class="w-full p-3 rounded-lg bg-white bg-opacity-60 focus:outline-none focus:ring-2 focus:ring-green-400"
+               required />
+      </div>
+
+      <!-- Email -->
+      <div class="mb-4">
+        <label for="email" class="block text-sm mb-2">Email</label>
+        <input type="email" id="email" name="email" placeholder="farmer@example.com"
+               class="w-full p-3 rounded-lg bg-white bg-opacity-60 focus:outline-none focus:ring-2 focus:ring-green-400"
+               required />
+      </div>
+
+      <!-- Phone -->
+      <div class="mb-4">
+        <label for="phone" class="block text-sm mb-2">Phone Number</label>
+        <input type="text" id="phone" name="phone" placeholder="9876543210"
+               class="w-full p-3 rounded-lg bg-white bg-opacity-60 focus:outline-none focus:ring-2 focus:ring-green-400"
+               pattern="\d{10}" required />
+      </div>
+
+      <!-- Password -->
+      <div class="mb-6">
+        <label for="password" class="block text-sm mb-2">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••"
+               class="w-full p-3 rounded-lg bg-white bg-opacity-60 focus:outline-none focus:ring-2 focus:ring-green-400"
+               required />
+      </div>
+
+      <!-- Submit -->
+      <button type="submit"
+              class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition duration-300">
+        Register
+      </button>
+    </form>
+
+    <p class="text-sm text-center mt-6">
+      Already have an account?
+      <a href="login1.html" class="text-green-700 hover:underline">Log In</a>
+    </p>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+       email: {
+        type:String,
+        required:true,
+       },
+       name:{
+        type:String,
+        required:true,
+       },
+       password: {
+        type:String,
+        required:true,
+       },
+       phoneno: {
+        type:Number ,
+        default:false,
+       },
+      };
+
+      try {
+        const response = await fetch('http://localhost:5000/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (response.ok) {
+          alert('Registration successful!');
+          window.location.href = './login1.html';
+        } else {
+          const error = await response.json();
+          alert('Registration failed: ' + (error.message || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Server error: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

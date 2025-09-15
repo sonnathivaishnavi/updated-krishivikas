@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Detection</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* General Body and Container Styling */
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            max-width: 600px;
+            margin-top: 50px;
+        }
+
+        #suggestionsSection {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #28a745;
+        }
+
+        h3 {
+            color: #007bff;
+        }
+
+        h4 {
+            color: #dc3545;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            background-color: #e9ecef;
+            margin-bottom: 5px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        /* Custom Styling for the File Upload Box */
+        .file-upload-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            background-color: #f1f1f1;
+            transition: background-color 0.3s, border-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .file-upload-container:hover {
+            background-color: #007bff;
+            border-color: #0056b3;
+        }
+
+        .file-upload-container input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-text {
+            font-size: 18px;
+            color: #007bff;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .file-upload-container:hover .file-upload-text {
+            color: #ffffff;
+        }
+
+        /* Style for the image preview */
+        .image-preview {
+            width: 450%;
+            height: 350%;
+            object-fit: cover; /* This makes sure the image covers the entire area */
+            border-radius: 10px;
+            display: none;
+        }
+
+        .file-name {
+            font-size: 16px;
+            color: #007bff;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* Styling the file input label */
+        .file-input-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 576px) {
+            .container {
+                padding: 15px;
+            }
+
+            .file-upload-container {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center">🌾 Crop Disease Detection</h1>
+        <form id="cropForm">
+            <div class="form-group">
+                <label for="cropSelect">Select Affected Crop</label>
+                <select class="form-control" id="cropSelect" required>
+                    <option value="">Select Crop</option>
+                    <option value="rice">Rice (Paddy)</option>
+                    <option value="wheat">Wheat</option>
+                    <option value="tomato">Tomato</option>
+                    <option value="potato">Potato</option>
+                    <option value="cotton">Cotton</option>
+                    <option value="corn">Corn</option>
+                    <option value="barley">Barley</option>
+                    <option value="soybean">Soybean</option>
+                    <option value="sunflower">Sunflower</option>
+                    <option value="peanut">Peanut</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="cropImage">Upload Image</label>
+                <div class="file-input-wrapper">
+                    <div class="file-upload-container" id="uploadBox">
+                        <input type="file" class="form-control-file" id="cropImage" accept="image/*" capture="environment" required>
+                        <span class="file-upload-text">Click to select image</span>
+                        <img id="imagePreview" class="image-preview" src="" alt="Image Preview">
+                    </div>
+                    <div id="fileName" class="file-name"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Analyze</button>
+        </form>
+
+        <div id="suggestionsSection" class="mt-4" style="display: none;">
+            <h3>Suggestions</h3>
+            <p id="suggestionsText"></p>
+            <h4>Pesticide Recommendations</h4>
+            <ul id="pesticideList"></ul>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript Logic for Image Preview
+        const cropImageInput = document.getElementById('cropImage');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileNameElement = document.getElementById('fileName');
+        const uploadBox = document.getElementById('uploadBox');
+
+        cropImageInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = function (event) {
+                    imagePreview.style.display = 'block';
+                    imagePreview.src = event.target.result;
+                    fileNameElement.textContent = file.name;
+                    uploadBox.style.border = '2px solid #28a745';  // Change border to green after file selection
+                    uploadBox.style.backgroundColor = '#e9f7e7';  // Light background
+                    uploadBox.style.borderRadius = '10px';  // Ensure proper corner rounding
+                    uploadBox.style.overflow = 'hidden';  // Make sure the image stays within bounds
+                    imagePreview.style.borderRadius = '10px'; // Round the image corners
+                };
+
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.style.display = 'none';
+                fileNameElement.textContent = '';
+                uploadBox.style.border = '2px dashed #007bff';
+                uploadBox.style.backgroundColor = '#f1f1f1';
+            }
+        });
+
+        // JavaScript Logic for Form Submission and Analysis
+        document.getElementById('cropForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const crop = document.getElementById('cropSelect').value;
+            const image = cropImageInput.files[0];
+
+            if (!crop || !image) {
+                alert('Please select a crop and upload an image.');
+                return;
+            }
+
+            // Display loading message
+            document.getElementById('suggestionsSection').style.display = 'none';
+            alert('Analyzing image...');
+
+            // Simulate analysis (replace with actual model inference)
+            setTimeout(() => {
+                displaySuggestions(crop);
+            }, 2000);
+        });
+
+        function displaySuggestions(crop) {
+            const suggestions = {
+                rice: {
+                    text: 'Rotate crops with non-grass species. Maintain proper water management to prevent waterlogging. Remove and destroy infected plant debris.',
+                    pesticides: [
+                        'Beauveria bassiana 1.15% WP: A bio-pesticide effective against stem borer and leaf folder.',
+                        'Azadirachtin 0.15% EC: Neem-based pesticide targeting thrips, stem borer, and leaf folder.',
+                        'Azoxystrobin: A systemic fungicide controlling rice blast and other fungal diseases.'
+                    ]
+                },
+                wheat: {
+                    text: 'Select resistant wheat varieties. Avoid excessive nitrogen fertilization. Ensure proper spacing for air circulation. Remove and destroy infected plant material.',
+                    pesticides: [
+                        'Azoxystrobin: Effective against rusts and powdery mildew.',
+                        'Tebuconazole: A triazole fungicide controlling various fungal diseases.'
+                    ]
+                },
+                tomato: {
+                    text: 'Practice crop rotation with non-solanaceous crops. Water at the base to avoid wetting foliage. Remove and destroy infected plant parts. Use resistant tomato varieties.',
+                    pesticides: [
+                        'Streptomycin + Tetracycline: For bacterial leaf spot.',
+                        'Trichoderma viride: A bio-fungicide for soil-borne diseases.',
+                        'Neem Oil: Organic pesticide effective against various pests.'
+                    ]
+                },
+                potato: {
+                    text: 'Plant certified disease-free seed tubers. Avoid overhead irrigation. Remove and destroy infected plant material. Practice crop rotation.',
+                    pesticides: [
+                        'Mancozeb: A broad-spectrum fungicide for early and late blight.',
+                        'Copper-based Fungicides: Effective against various fungal diseases.'
+                    ]
+                },
+                cotton: {
+                    text: 'Use virus-free seeds. Control whitefly populations. Remove and destroy infected plant material. Practice crop rotation.',
+                    pesticides: [
+                        'Imidacloprid: Systemic insecticide for whitefly control.',
+                        'Chlorothalonil: Broad-spectrum fungicide for boll rot.'
+                    ]
+                }
+            };
+
+            const suggestion = suggestions[crop];
+
+            if (suggestion) {
+                document.getElementById('suggestionsText').textContent = suggestion.text;
+                const pesticideList = document.getElementById('pesticideList');
+                pesticideList.innerHTML = '';
+                suggestion.pesticides.forEach(pesticide => {
+                    const li = document.createElement('li');
+                    li.textContent = pesticide;
+                    pesticideList.appendChild(li);
+                });
+                document.getElementById('suggestionsSection').style.display = 'block';
+            } else {
+                alert('No suggestions available for the selected crop.');
+            }
+        }
+    </script>
+</body>
+</html>
